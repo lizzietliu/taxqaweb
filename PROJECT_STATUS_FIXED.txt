@@ -1,0 +1,111 @@
+╔═══════════════════════════════════════════════════════════════╗
+║              ✅ 注册功能修复 - 配置验证                       ║
+╚═══════════════════════════════════════════════════════════════╝
+
+📋 路由配置验证
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【后端路由】backend/index.js:23
+  app.post('/api/auth/register', ...)
+  完整URL: http://localhost:3000/api/auth/register
+
+【前端API配置】frontend/src/utils/api.js
+  const api = axios.create({ baseURL: '/api' })
+  auth.register: api.post('/auth/register', data)
+  
+【Vite代理】frontend/vite.config.js
+  proxy: { '/api': { target: 'http://localhost:3000' } }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 请求流程（当前配置正确）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 前端调用：
+   auth.register(data)
+   ↓
+2. API实例处理：
+   api.post('/auth/register', data)
+   ↓
+3. baseURL拼接：
+   '/api' + '/auth/register' = '/api/auth/register'
+   ↓
+4. 浏览器请求：
+   http://localhost:5173/api/auth/register
+   ↓
+5. Vite代理捕获 /api/*：
+   转发到 http://localhost:3000/api/auth/register
+   ↓
+6. 后端Express处理：
+   app.post('/api/auth/register') 接收请求
+   ↓
+7. ✅ 成功
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 修复内容
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+修改前（错误）：
+  register: (data) => axios.post('/api/auth/register', data)
+  
+  问题：直接使用axios，没有代理配置
+  结果：请求 http://localhost:5173/api/auth/register
+       → 5173端口没有API → ❌ 失败
+
+修改后（正确）：
+  register: (data) => api.post('/auth/register', data)
+  
+  正确：使用api实例，有代理配置
+  结果：baseURL '/api' + '/auth/register'
+       → Vite代理到 http://localhost:3000/api/auth/register
+       → ✅ 成功
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 启动步骤
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+终端1：
+  cd backend
+  npm install
+  node index.js
+  
+  等待：🚀 后端服务器运行在端口 3000
+
+终端2：
+  cd frontend  
+  npm install
+  npm run dev
+  
+  等待：Local: http://localhost:5173/
+
+浏览器：
+  打开 http://localhost:5173
+  测试注册功能
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 配置验证
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[✓] 后端路由：/api/auth/register
+[✓] 前端baseURL：/api
+[✓] 前端调用路径：/auth/register
+[✓] 拼接结果：/api/auth/register
+[✓] Vite代理：/api → localhost:3000
+[✓] 最终请求：localhost:3000/api/auth/register
+
+配置完全正确！✅
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 关键要点
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 代码已修复 - 使用api实例而不是axios
+2. 路由配置正确 - 完美匹配
+3. 必须启动后端和前端
+4. 保持两个终端运行
+
+╚═══════════════════════════════════════════════════════════════╝

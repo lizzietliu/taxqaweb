@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>测试页面</title>
+  <style>
+    body { 
+      font-family: sans-serif; 
+      padding: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .box {
+      background: white;
+      color: #333;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>✅ 如果你看到这个页面，说明服务器正常</h1>
+  
+  <div class="box">
+    <h2>测试环境变量</h2>
+    <p>VITE_SUPABASE_URL: <span id="url"></span></p>
+    <p>VITE_SUPABASE_ANON_KEY: <span id="key"></span></p>
+  </div>
+
+  <div class="box">
+    <h2>Vue App 状态</h2>
+    <p>主应用访问: <a href="/" style="color: #667eea;">http://localhost:5173</a></p>
+    <p>如果主页面空白，请检查浏览器 Console (F12)</p>
+  </div>
+
+  <script type="module">
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    
+    document.getElementById('url').textContent = url || '❌ 未找到';
+    document.getElementById('key').textContent = key ? '✅ 已配置' : '❌ 未找到';
+    
+    console.log('环境变量:', { url, key: key ? '已配置' : '未配置' });
+  </script>
+</body>
+</html>
